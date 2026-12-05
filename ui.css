@@ -125,3 +125,9 @@ select { padding: 6px; }
   .tool-panel { max-height: calc(100dvh - 96px); }
   .toast { bottom: 54px; }
 }
+.install-bar, .adjust-bar { position: fixed; z-index: 4; left: 50%; transform: translateX(-50%); top: calc(66px + env(safe-area-inset-top)); display: flex; align-items: center; gap: 8px; background: white; border: 1px solid var(--border); box-shadow: var(--shadow); border-radius: 12px; padding: 6px 6px 6px 12px; font-size: 13px; max-width: calc(100vw - 16px); width: max-content; }
+.install-bar button, .adjust-bar button { min-height: 44px; min-width: 44px; border-radius: 10px; font-weight: 600; padding: 0 12px; }
+.install-bar button { background: var(--accent); color: white; }
+.adjust-bar #zoom-in, .adjust-bar #zoom-out { border: 1px solid var(--border); font-size: 20px; padding: 0; }
+body.adjusting .toolbar-area { visibility: hidden; }
+.brand-menu .version { margin: 4px 10px 6px; font-size: 11px; color: var(--muted); }

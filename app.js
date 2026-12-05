@@ -1,5 +1,6 @@
 'use strict';
 (() => {
+  const VERSION = '1.1';
   const $ = id => document.getElementById(id);
   const bridge = window.EsquemasNative;
   const panels = new Map([[$('brand'), $('brand-menu')], [$('shapes'), $('shape-panel')], [$('palette'), $('style-panel')]]);
@@ -67,6 +68,7 @@
     $('shape-label').textContent = isShape ? shapes[tool] : 'Figuras';
     if (!explain || tool === 'pen') hint('');
     else if (tool === 'text') hint('Toca el lienzo donde quieras escribir.');
+    else if (tool === 'erase') hint('Pasa el dedo sobre lo que quieras borrar.');
     else hint('Toca dos puntos o arrastra.');
   }
 
@@ -133,6 +135,21 @@
     if (on) $('show-tools').focus({ preventScroll: true });
   }
   $('focus').onclick = () => focusMode(true);
+
+  function adjustMode(on) {
+    closePanels();
+    if (on && !board.startAdjust()) { hint('No hay imagen pegada.'); return; }
+    if (!on) board.endAdjust();
+    $('adjust-bar').hidden = !on;
+    document.body.classList.toggle('adjusting', on);
+    hint('');
+  }
+  $('adjust-image').onclick = () => adjustMode(true);
+  $('adjust-done').onclick = () => { adjustMode(false); hint('Imagen lista. Puedes dibujar encima.'); };
+  $('zoom-in').onclick = () => board.zoomImage(1.1);
+  $('zoom-out').onclick = () => board.zoomImage(1 / 1.1);
+  $('brand').addEventListener('click', () => { $('adjust-image').hidden = !board.lastImage(); });
+  $('version').textContent = 'Versión ' + VERSION + (bridge ? ' · Android' : '');
   $('show-tools').onclick = () => focusMode(false);
 
   $('text-entry').oninput = () => $('text-entry').setCustomValidity('');
@@ -158,7 +175,7 @@
       await board.addImage(blob);
       if ($('paste-dialog').open) $('paste-dialog').close();
       selectTool('pen', false);
-      hint('Imagen pegada. Puedes dibujar encima.');
+      adjustMode(true);
     } catch {
       pasteFallback('No se pudo abrir esa imagen. Puedes elegir otra desde la galería.');
     }
@@ -309,9 +326,34 @@
     const dialog = document.querySelector('dialog[open]');
     if (dialog) { dialog.close(); return true; }
     if (closePanels(true) || board.cancelPending()) { hint(''); return true; }
+    if (document.body.classList.contains('adjusting')) { adjustMode(false); return true; }
     if (document.body.classList.contains('focus-mode')) { focusMode(false); return true; }
     return false;
   };
+
+  if (!bridge) {
+    // Atrás del celular: primero cierra lo que esté abierto; con todo cerrado, sale de la app.
+    history.replaceState({ esquemas: 'base' }, '');
+    history.pushState({ esquemas: 'guarda' }, '');
+    window.addEventListener('popstate', () => {
+      if (window.closeEsquemasOverlay()) history.pushState({ esquemas: 'guarda' }, '');
+      else history.back();
+    });
+    let installPrompt = null;
+    window.addEventListener('beforeinstallprompt', e => {
+      e.preventDefault();
+      installPrompt = e;
+      $('install-bar').hidden = false;
+    });
+    $('install').onclick = async () => {
+      if (!installPrompt) return;
+      installPrompt.prompt();
+      await installPrompt.userChoice.catch(() => {});
+      installPrompt = null;
+      $('install-bar').hidden = true;
+    };
+    window.addEventListener('appinstalled', () => { $('install-bar').hidden = true; });
+  }
   document.addEventListener('keydown', e => {
     if (document.querySelector('dialog[open]') || e.isComposing) return;
     if (e.key === 'Escape') { window.closeEsquemasOverlay(); return; }
