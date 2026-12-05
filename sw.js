@@ -1,6 +1,6 @@
 'use strict';
 const prefix = 'esquemas:' + self.registration.scope + ':';
-const version = prefix + '2';
+const version = prefix + '3';
 const paths = ['index.html', 'ui.css', 'drawing.js', 'app.js', 'app.webmanifest',
   'icons/marca.svg', 'icons/icon-192.png', 'icons/icon-512.png'];
 const urls = paths.map(path => new URL(path, self.registration.scope).href);

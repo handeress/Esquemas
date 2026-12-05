@@ -10,11 +10,11 @@ App táctil en español para dibujar o anotar una imagen. Cada sesión empieza c
 - En **Figuras** hay círculo, cuadrado, rectángulo, óvalo, triángulo y rombo. **Texto** coloca una o varias líneas en el punto que toques.
 - **Borrar** quita el trazo, figura o texto que toques o por donde pases el dedo (la imagen pegada no se borra; para quitarla usa deshacer o Nuevo lienzo).
 - **Color** permite cambiar el tono y el grosor. Las flechas superiores deshacen y rehacen.
-- El menú **Esquemas** permite empezar otro lienzo u ocultar las herramientas.
+- **Nuevo** (esquina izquierda) empieza un lienzo en blanco; deshacer lo recupera. El botón **⋯** tiene Mover o escalar imagen, Ocultar herramientas y la versión.
 
 ## Imágenes
 
-**Pegar** centra la imagen del portapapeles, respeta su proporción y la coloca detrás de los trazos. Al pegar queda en modo ajuste: un dedo la mueve, dos dedos la escalan (o los botones − y +) y **Listo** vuelve a dibujar. Para ajustarla otra vez: menú Esquemas → Mover o escalar imagen. También puedes elegir una imagen de la galería. **Capturar** copia solo el lienzo como PNG.
+**Pegar** centra la imagen del portapapeles, respeta su proporción y la coloca detrás de los trazos. Al pegar queda en modo ajuste: un dedo la mueve, dos dedos la escalan (o los botones − y +) y **Listo** vuelve a dibujar. Para ajustarla otra vez: ⋯ → Mover o escalar imagen. **Galería** trae una imagen guardada en el celular, con el mismo ajuste. **Capturar** copia solo el lienzo como PNG.
 
 En Android 10 o posterior, **Guardar** crea un PNG en el álbum **Esquemas** de la galería (carpeta `Pictures/Esquemas`). Cada imagen se guarda solo cuando pulsas el botón. La app funciona sin conexión. En el navegador, Guardar descarga el PNG o abre las opciones de Fotos en iPhone y iPad. Si el navegador limita el portapapeles, la app muestra el pegado o copiado manual.
 
@@ -22,7 +22,7 @@ En Android 10 o posterior, **Guardar** crea un PNG en el álbum **Esquemas** de 
 
 - Atrás cierra primero lo que esté abierto (menú, panel, ajuste de imagen, herramientas ocultas); con todo cerrado, sale de la app.
 - En el navegador del celular aparece el botón **Instalar** cuando el navegador lo ofrece. En el APK no hace falta.
-- La versión se ve en el menú Esquemas.
+- La versión se ve en el menú ⋯.
 
 ## Desarrollo
 
@@ -43,5 +43,6 @@ La rama `gh-pages` publica la raíz del proyecto. Para actualizarla después de 
 
 ## Versiones
 
+- 1.2 (04/12/2026): botón Nuevo en la esquina en vez del logo, botón Galería, menú ⋯.
 - 1.1 (04/12/2026): borrador de trazos, mover y escalar la imagen pegada, versión visible, botón Instalar en el navegador del celular, atrás por niveles. APK con firma nueva (hay que desinstalar la 1.0 antes de instalar).
 - 1.0 (04/12/2026): lienzo, lápiz, línea, flecha, figuras, texto, colores, pegar, capturar y guardar; APK Android.

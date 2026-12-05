@@ -1,6 +1,6 @@
 'use strict';
 (() => {
-  const VERSION = '1.1';
+  const VERSION = '1.2';
   const $ = id => document.getElementById(id);
   const bridge = window.EsquemasNative;
   const panels = new Map([[$('brand'), $('brand-menu')], [$('shapes'), $('shape-panel')], [$('palette'), $('style-panel')]]);
@@ -127,7 +127,8 @@
   });
   $('undo').onclick = () => { board.undo(); hint(''); };
   $('redo').onclick = () => { board.redo(); hint(''); };
-  $('new-sheet').onclick = () => { board.clear(); selectTool('pen', false); hint('Lienzo en blanco.'); };
+  $('gallery').onclick = () => { closePanels(); bridge ? bridge.chooseImage() : $('image-file').click(); };
+  $('new-sheet').onclick = () => { if (document.body.classList.contains('adjusting')) adjustMode(false); board.clear(); selectTool('pen', false); hint('Lienzo en blanco.'); };
   function focusMode(on) {
     closePanels();
     document.body.classList.toggle('focus-mode', on);

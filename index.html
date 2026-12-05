@@ -38,18 +38,17 @@
     <symbol id="i-tools" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 14h18m-13 2.5h1m3 0h1"/></symbol>
     <symbol id="i-erase" viewBox="0 0 24 24"><path d="m9.5 19.5-5-5a2 2 0 0 1 0-2.8l8.2-8.2a2 2 0 0 1 2.8 0l4.3 4.3a2 2 0 0 1 0 2.8l-7.8 7.8zM8 9.5l6.5 6.5M9.5 19.5H20"/></symbol>
     <symbol id="i-move" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M12 3l-3 3m3-3 3 3m-3 15-3-3m3 3 3-3M3 12l3-3m-3 3 3 3m15-3-3-3m3 3-3 3"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></symbol>
+    <symbol id="i-gallery" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="9.5" r="1.7"/><path d="m4 17 5-5 4 4 2.5-2.5L20 18"/></symbol>
     <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></symbol>
     <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
   </svg>
 
   <header class="topbar">
     <div class="brand-slot">
-      <button id="brand" class="brand" aria-label="Menú de Esquemas" aria-controls="brand-menu" aria-expanded="false" title="Menú de Esquemas">
-        <span class="brand-mark"><svg viewBox="0 0 32 32"><use href="#i-brand"/></svg></span>
-        <span class="wordmark">Esquemas</span><svg class="chevron icon"><use href="#i-down"/></svg>
-      </button>
+      <button class="action" id="new-sheet" title="Nuevo lienzo en blanco"><svg class="icon"><use href="#i-new"/></svg><span>Nuevo</span></button>
+      <button id="brand" class="history" aria-label="Más opciones" aria-controls="brand-menu" aria-expanded="false" title="Más opciones"><svg class="icon"><use href="#i-more"/></svg></button>
       <div class="panel brand-menu" id="brand-menu" hidden>
-        <button id="new-sheet"><svg class="icon"><use href="#i-new"/></svg>Nuevo lienzo</button>
         <button id="adjust-image" hidden><svg class="icon"><use href="#i-move"/></svg>Mover o escalar imagen</button>
         <button id="focus"><svg class="icon"><use href="#i-focus"/></svg>Ocultar herramientas</button>
         <p class="version" id="version"></p>
@@ -59,6 +58,7 @@
       <button class="history" id="undo" disabled aria-label="Deshacer" title="Deshacer"><svg class="icon"><use href="#i-undo"/></svg></button>
       <button class="history" id="redo" disabled aria-label="Rehacer" title="Rehacer"><svg class="icon"><use href="#i-redo"/></svg></button>
       <span class="divider"></span>
+      <button class="action" id="gallery" title="Imagen de la galería"><svg class="icon"><use href="#i-gallery"/></svg><span>Galería</span></button>
       <button class="action" id="paste" title="Pegar imagen"><svg class="icon"><use href="#i-paste"/></svg><span>Pegar</span></button>
       <button class="action" id="capture" title="Copiar captura del lienzo"><svg class="icon"><use href="#i-camera"/></svg><span>Capturar</span></button>
       <button class="action save" id="save" title="Guardar imagen"><svg class="icon"><use href="#i-save"/></svg><span>Guardar</span></button>
