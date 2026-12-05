@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="color-scheme" content="light">
+  <title>Esquemas</title>
+  <link rel="icon" href="./icons/marca.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <link rel="manifest" href="./app.webmanifest">
+  <link rel="stylesheet" href="./ui.css">
+  <script defer src="./drawing.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <svg class="sprites" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-brand" viewBox="0 0 32 32"><path d="m7.5 21 4.7-12 12.3 4.8-7 10.3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><g fill="currentColor"><rect x="5" y="18.5" width="5" height="5" rx="1"/><rect x="9.7" y="6.5" width="5" height="5" rx="1"/><rect x="22" y="11.3" width="5" height="5" rx="1"/><rect x="15" y="21.6" width="5" height="5" rx="1"/></g></symbol>
+    <symbol id="i-pen" viewBox="0 0 24 24"><path d="m4 16-.8 4.8 4.9-1L19.6 8.3a2 2 0 0 0 0-2.8l-1.1-1.1a2 2 0 0 0-2.8 0zM13.9 6.2l4 4M4.4 15.8l3.8 3.9"/></symbol>
+    <symbol id="i-line" viewBox="0 0 24 24"><path d="m6.8 17.2 10.4-10.4"/><circle cx="5" cy="19" r="2.4"/><circle cx="19" cy="5" r="2.4"/></symbol>
+    <symbol id="i-shapes" viewBox="0 0 24 24"><path d="M12.5 10.2V4.4H3.8v8.7h5.7"/><circle cx="15.6" cy="15.6" r="5.6"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="m4.5 19.5 15-15M10 4.5h9.5V14"/></symbol>
+    <symbol id="i-text" viewBox="0 0 24 24"><path d="M3.5 8V5h17v3M12 5v15M8.5 20h7"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="M8.5 4.5 3 10l5.5 5.5M3 10h10a7 7 0 0 1 7 7v2"/></symbol>
+    <symbol id="i-redo" viewBox="0 0 24 24"><path d="m15.5 4.5 5.5 5.5-5.5 5.5M21 10H11a7 7 0 0 0-7 7v2"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M3 8a2 2 0 0 1 2-2h3l1.5-2h5L16 6h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.6"/></symbol>
+    <symbol id="i-paste" viewBox="0 0 24 24"><path d="M14.6 4H17a2 2 0 0 1 2 2v4m-8 11H7a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2.5"/><rect x="9" y="2.6" width="6" height="3.5" rx="1.1"/><rect x="10.5" y="10.5" width="10" height="10" rx="1.6"/><path d="m11.5 18 3-3 2.3 2 1.9-1.8"/></symbol>
+    <symbol id="i-save" viewBox="0 0 24 24"><path d="M12 3v11m-4-4 4 4 4-4M4.5 14.5V19a1.5 1.5 0 0 0 1.5 1.5h12a1.5 1.5 0 0 0 1.5-1.5v-4.5"/></symbol>
+    <symbol id="i-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></symbol>
+    <symbol id="i-square" viewBox="0 0 24 24"><path d="M4.5 4.5h15v15h-15z"/></symbol>
+    <symbol id="i-rect" viewBox="0 0 24 24"><path d="M2.8 6h18.4v12H2.8z"/></symbol>
+    <symbol id="i-ellipse" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="9" ry="6"/></symbol>
+    <symbol id="i-triangle" viewBox="0 0 24 24"><path d="m12 3 9 17H3z"/></symbol>
+    <symbol id="i-diamond" viewBox="0 0 24 24"><path d="m12 2.6 9.4 9.4-9.4 9.4L2.6 12z"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="m6.5 9 5.5 5 5.5-5"/></symbol>
+    <symbol id="i-new" viewBox="0 0 24 24"><path d="M5.5 3.5h8l5 5v12h-13zM13 4v5h5M9 15h6m-3-3v6"/></symbol>
+    <symbol id="i-focus" viewBox="0 0 24 24"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></symbol>
+    <symbol id="i-tools" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 14h18m-13 2.5h1m3 0h1"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  </svg>
+
+  <header class="topbar">
+    <div class="brand-slot">
+      <button id="brand" class="brand" aria-label="Menú de Esquemas" aria-controls="brand-menu" aria-expanded="false" title="Menú de Esquemas">
+        <span class="brand-mark"><svg viewBox="0 0 32 32"><use href="#i-brand"/></svg></span>
+        <span class="wordmark">Esquemas</span><svg class="chevron icon"><use href="#i-down"/></svg>
+      </button>
+      <div class="panel brand-menu" id="brand-menu" hidden>
+        <button id="new-sheet"><svg class="icon"><use href="#i-new"/></svg>Nuevo lienzo</button>
+        <button id="focus"><svg class="icon"><use href="#i-focus"/></svg>Ocultar herramientas</button>
+      </div>
+    </div>
+    <nav class="actions" aria-label="Acciones del lienzo">
+      <button class="history" id="undo" disabled aria-label="Deshacer" title="Deshacer"><svg class="icon"><use href="#i-undo"/></svg></button>
+      <button class="history" id="redo" disabled aria-label="Rehacer" title="Rehacer"><svg class="icon"><use href="#i-redo"/></svg></button>
+      <span class="divider"></span>
+      <button class="action" id="paste" title="Pegar imagen"><svg class="icon"><use href="#i-paste"/></svg><span>Pegar</span></button>
+      <button class="action" id="capture" title="Copiar captura del lienzo"><svg class="icon"><use href="#i-camera"/></svg><span>Capturar</span></button>
+      <button class="action save" id="save" title="Guardar imagen"><svg class="icon"><use href="#i-save"/></svg><span>Guardar</span></button>
+    </nav>
+  </header>
+
+  <main id="stage" aria-label="Área de dibujo">
+    <div id="sheet">
+      <canvas id="canvas" aria-label="Lienzo de dibujo"></canvas>
+      <canvas id="ink" aria-hidden="true"></canvas>
+    </div>
+  </main>
+  <button id="show-tools" class="round" aria-label="Mostrar herramientas" title="Mostrar herramientas" hidden><svg class="icon"><use href="#i-tools"/></svg></button>
+
+  <footer class="toolbar-area">
+    <div class="dock" role="group" aria-label="Herramientas de dibujo">
+      <button class="tool selected" data-tool="pen" aria-label="Lápiz a mano alzada" aria-pressed="true" title="Mano alzada"><svg class="icon"><use href="#i-pen"/></svg><span>Lápiz</span></button>
+      <button class="tool" data-tool="line" aria-label="Línea de dos puntos" aria-pressed="false" title="Línea de dos puntos"><svg class="icon"><use href="#i-line"/></svg><span>Línea</span></button>
+      <button class="tool" id="shapes" aria-controls="shape-panel" aria-expanded="false" title="Figuras"><svg class="icon"><use id="shape-icon" href="#i-shapes"/></svg><span id="shape-label">Figuras</span></button>
+      <button class="tool" data-tool="arrow" aria-label="Flecha" aria-pressed="false" title="Flecha"><svg class="icon"><use href="#i-arrow"/></svg><span>Flecha</span></button>
+      <button class="tool" data-tool="text" aria-label="Insertar texto" aria-pressed="false" title="Insertar texto"><svg class="icon"><use href="#i-text"/></svg><span>Texto</span></button>
+      <span class="divider"></span>
+      <button class="tool" id="palette" aria-label="Color y grosor" aria-controls="style-panel" aria-expanded="false" title="Color y grosor"><span class="ink-well"></span><span>Color</span></button>
+    </div>
+    <section class="panel tool-panel" id="shape-panel" aria-label="Figuras" hidden>
+      <h2>Figuras</h2><div class="shape-grid" id="shape-options"></div>
+    </section>
+    <section class="panel tool-panel" id="style-panel" aria-label="Color y grosor" hidden>
+      <div class="panel-heading"><h2>Color</h2><label class="custom-color">Personalizar<input id="custom-color" aria-label="Color personalizado" type="color" value="#202631"></label></div>
+      <div class="swatches" id="swatches"></div>
+      <h2>Grosor</h2><div class="widths" id="widths"></div>
+    </section>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  <dialog id="text-dialog" aria-labelledby="text-title">
+    <form id="text-form">
+      <div class="dialog-heading"><h2 id="text-title">Insertar texto</h2><button class="round" type="button" data-close aria-label="Cancelar"><svg class="icon"><use href="#i-close"/></svg></button></div>
+      <textarea id="text-entry" aria-label="Texto del esquema" placeholder="Escribe aquí…" rows="3" maxlength="2000" required></textarea>
+      <label class="field">Tamaño <select id="font-size"><option value="16">Pequeño</option><option selected value="24">Mediano</option><option value="36">Grande</option><option value="52">Muy grande</option></select></label>
+      <div class="dialog-actions"><button type="button" data-close>Cancelar</button><button class="primary" type="submit">Insertar</button></div>
+    </form>
+  </dialog>
+  <dialog id="paste-dialog" aria-labelledby="paste-title">
+    <div class="dialog-heading"><h2 id="paste-title">Pegar una imagen</h2><button class="round" data-close aria-label="Cerrar"><svg class="icon"><use href="#i-close"/></svg></button></div>
+    <p id="paste-note"></p>
+    <div id="paste-target" contenteditable="true" inputmode="none" role="textbox" aria-label="Pega aquí la imagen">Pega aquí</div>
+    <button class="wide-button" id="choose-image">Elegir de la galería</button>
+  </dialog>
+  <dialog id="image-dialog" aria-labelledby="image-title">
+    <div class="dialog-heading"><h2 id="image-title">Imagen del lienzo</h2><button class="round" data-close aria-label="Cerrar"><svg class="icon"><use href="#i-close"/></svg></button></div>
+    <p id="image-note"></p><img id="export-preview" alt="Captura del esquema">
+    <a class="wide-button" id="download" download="Esquema.png">Descargar PNG</a>
+  </dialog>
+  <input type="file" id="image-file" accept="image/*" hidden>
+</body>
+</html>
