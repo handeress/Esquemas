@@ -1,8 +1,8 @@
 name: APK de prueba
 on:
-  push: {paths: ['android/**', 'index.html', 'app.js', 'drawing.js', 'ui.css', '.github/workflows/apk.yml']}
+  push: {branches: [main], paths: ['android/**', 'index.html', 'app.js', 'drawing.js', 'ui.css', '.github/workflows/apk.yml']}
   workflow_dispatch:
-permissions: {contents: read}
+permissions: {contents: write}
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -19,9 +19,12 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules; sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
           B="$ANDROID_HOME/cmdline-tools/latest/bin"; yes | "$B/sdkmanager" "system-images;android-34;google_apis;x86_64" emulator platform-tools >/dev/null
           export PATH="$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
+          export ANDROID_AVD_HOME="$HOME/.android/avd"; mkdir -p "$ANDROID_AVD_HOME"
           echo no | "$B/avdmanager" create avd -n t -k "system-images;android-34;google_apis;x86_64" -d pixel_5
-          emulator -avd t -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect >/dev/null 2>&1 &
-          timeout 600 bash android/probar.sh
-      - uses: actions/upload-artifact@v4
+          emulator -avd t -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect >build/emulador.txt 2>&1 &
+          timeout 420 bash android/probar.sh || { tail -15 build/emulador.txt; exit 1; }
+      - name: Dejar el APK y las capturas en la rama apk-prueba
         if: always()
-        with: {name: apk, path: build, retention-days: 7}
+        run: |
+          cd build; git init -q -b apk-prueba; git add -A; git -c user.name=apk -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -qm "APK de prueba de ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" apk-prueba
