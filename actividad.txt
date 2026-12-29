@@ -1,0 +1,2 @@
+    topResumedActivity=ActivityRecord{a4a7b8 u0 com.android.intentresolver/.ChooserActivity t8}
+  ResumedActivity: ActivityRecord{a4a7b8 u0 com.android.intentresolver/.ChooserActivity t8}
