@@ -1,7 +1,7 @@
 # Reemplaza la parte web del APK y lo deja listo para firmar.
 import sys, zipfile, os
 base, src, out = sys.argv[1:4]
-web = ['index.html','ui.css','drawing.js','app.js','app.webmanifest','icons/marca.svg','icons/icon-192.png','icons/icon-512.png']
+web = ['index.html','ui.css','drawing.js','app.js','uso.js','solicitudes.js','app.webmanifest','icons/marca.svg','icons/icon-192.png','icons/icon-512.png']
 zin = zipfile.ZipFile(base)
 with zipfile.ZipFile(out, 'w') as zout:
     for i in zin.infolist():

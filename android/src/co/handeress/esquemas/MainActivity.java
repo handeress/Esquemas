@@ -20,6 +20,7 @@ import android.view.View;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.webkit.JavascriptInterface;
+import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
@@ -46,9 +47,10 @@ import java.util.concurrent.Executors;
 
 public final class MainActivity extends Activity {
     private static final String HOST = "appassets.androidplatform.net";
-    private static final int CHOOSE_IMAGE = 13;
+    private static final int CHOOSE_IMAGE = 13, CHOOSE_FILES = 14;
+    private ValueCallback<Uri[]> filesCallback;
     private static final HashSet<String> ASSETS = new HashSet<>(Arrays.asList("index.html", "ui.css",
-            "drawing.js", "app.js", "app.webmanifest", "icons/marca.svg", "icons/icon-192.png", "icons/icon-512.png"));
+            "drawing.js", "app.js", "uso.js", "solicitudes.js", "app.webmanifest", "icons/marca.svg", "icons/icon-192.png", "icons/icon-512.png"));
     private final ConcurrentHashMap<String, Uri> imports = new ConcurrentHashMap<>();
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
     private WebView web;
@@ -76,12 +78,26 @@ public final class MainActivity extends Activity {
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
         web.getSettings().setJavaScriptEnabled(true);
         web.getSettings().setAllowFileAccess(false);
-        web.getSettings().setAllowContentAccess(false);
-        web.setWebChromeClient(new WebChromeClient());
+        web.getSettings().setAllowContentAccess(true); // solo para leer la foto que él mismo escoge en "Pedir cambios"
+        web.getSettings().setDomStorageEnabled(true);
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
+                if (filesCallback != null) filesCallback.onReceiveValue(null);
+                filesCallback = callback;
+                Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*")
+                        .putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+                try { startActivityForResult(intent, CHOOSE_FILES); return true; }
+                catch (RuntimeException e) { filesCallback = null; return false; }
+            }
+        });
         web.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req) { return true; }
             @Override public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest req) {
-                return localResponse(req.getUrl());
+                Uri uri = req.getUrl();
+                // Lo único que sale a internet: los datos de Andrés en GitHub. Las fotos escogidas las lee el sistema.
+                if ("https".equals(uri.getScheme()) && "api.github.com".equals(uri.getHost())) return null;
+                if ("blob".equals(uri.getScheme()) || "content".equals(uri.getScheme())) return null;
+                return localResponse(uri);
             }
         });
         web.addJavascriptInterface(new Phone(), "EsquemasNative");
@@ -171,7 +187,7 @@ public final class MainActivity extends Activity {
         }
 
         @JavascriptInterface public void exportPng(String mode, String encoded) {
-            if (!"save".equals(mode) && !"copy".equals(mode)) return;
+            if (!"save".equals(mode) && !"copy".equals(mode) && !"share".equals(mode)) return;
             worker.execute(() -> {
                 try {
                     if (encoded == null || encoded.length() > 48000000) throw new IOException("Tamaño de imagen");
@@ -180,15 +196,39 @@ public final class MainActivity extends Activity {
                     if ("save".equals(mode)) {
                         saveToGallery(png);
                         event("notice", "Guardado en la galería · Esquemas");
-                    } else copyImage(png);
+                    } else if ("share".equals(mode)) shareImage(png);
+                    else copyImage(png);
                 } catch (IOException | RuntimeException e) {
-                    event("notice", "No se pudo " + ("save".equals(mode) ? "guardar" : "copiar") + " la imagen. Vuelve a intentarlo.");
+                    event("notice", "No se pudo " + ("save".equals(mode) ? "guardar" : "share".equals(mode) ? "compartir" : "copiar") + " la imagen. Vuelve a intentarlo.");
                 }
             });
         }
     }
 
+    private void shareImage(byte[] png) throws IOException {
+        Uri uri = cacheImage(png);
+        runOnUiThread(() -> {
+            if (isDestroyed()) return;
+            Intent send = new Intent(Intent.ACTION_SEND).setType("image/png").putExtra(Intent.EXTRA_STREAM, uri)
+                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            send.setClipData(ClipData.newUri(getContentResolver(), "Esquema", uri));
+            try { startActivity(Intent.createChooser(send, null)); event("shared", ""); }
+            catch (RuntimeException e) { event("notice", "No se pudo compartir la imagen."); }
+        });
+    }
+
     private void copyImage(byte[] png) throws IOException {
+        Uri uri = cacheImage(png);
+        runOnUiThread(() -> {
+            if (isDestroyed()) return;
+            try {
+                getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newUri(getContentResolver(), "Esquema", uri));
+                event("notice", "Captura copiada al portapapeles.");
+            } catch (RuntimeException e) { event("notice", "No se pudo copiar la captura."); }
+        });
+    }
+
+    private Uri cacheImage(byte[] png) throws IOException {
         File dir = new File(getCacheDir(), "capturas");
         if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException("Caché no disponible");
         File[] old = dir.listFiles();
@@ -198,16 +238,7 @@ public final class MainActivity extends Activity {
         File out = new File(dir, name);
         try (OutputStream stream = new FileOutputStream(out)) { stream.write(png); }
         Uri uri = new Uri.Builder().scheme("content").authority(ClipboardProvider.AUTHORITY).appendPath("capturas").appendPath(name).build();
-        runOnUiThread(() -> {
-            if (isDestroyed()) return;
-            try {
-                getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newUri(getContentResolver(), "Esquema", uri));
-                event("notice", "Captura copiada al portapapeles.");
-            } catch (RuntimeException e) {
-                out.delete();
-                event("notice", "No se pudo copiar la captura.");
-            }
-        });
+        return uri;
     }
 
     private void saveToGallery(byte[] png) throws IOException {
@@ -235,6 +266,18 @@ public final class MainActivity extends Activity {
 
     @Override protected void onActivityResult(int request, int result, Intent data) {
         super.onActivityResult(request, result, data);
+        if (request == CHOOSE_FILES) {
+            if (filesCallback == null) return;
+            Uri[] picked = null;
+            if (result == RESULT_OK && data != null) {
+                ClipData many = data.getClipData();
+                if (many != null) { picked = new Uri[many.getItemCount()]; for (int i = 0; i < picked.length; i++) picked[i] = many.getItemAt(i).getUri(); }
+                else if (data.getData() != null) picked = new Uri[] { data.getData() };
+            }
+            filesCallback.onReceiveValue(picked);
+            filesCallback = null;
+            return;
+        }
         if (request == CHOOSE_IMAGE && result == RESULT_OK && data != null && data.getData() != null) offerImage(data.getData());
     }
 

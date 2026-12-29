@@ -7,6 +7,7 @@
   --ink: #202631;
   --border: #dce0e7;
   --muted: #626b7b;
+  --papel: #ffffff; --hoja: #ffffff; --tinta: #202631; --gris: #626b7b; --linea: #dce0e7; --acento: #354fcf; --sobre: #ffffff; --ok: #248250;
   --shadow: 0 2px 5px #17233b08, 0 7px 25px #17233b0e;
 }
 * { box-sizing: border-box; }
@@ -43,6 +44,10 @@ button:active:not(:disabled) { filter: brightness(.93); }
 #stage.fitted #sheet { box-shadow: 0 0 0 1px #e5e7ec; }
 canvas { position: absolute; top: 0; left: 0; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
 #canvas { background: white; }
+#sheet { transform-origin: 0 0; }
+#guide { position: absolute; inset: 0; pointer-events: none; background-image: linear-gradient(#354fcf2e 1px, transparent 1px), linear-gradient(90deg, #354fcf2e 1px, transparent 1px); }
+#zoom-reset { position: fixed; z-index: 4; right: max(12px, env(safe-area-inset-right)); top: calc(66px + env(safe-area-inset-top)); min-height: 44px; padding: 0 14px; border-radius: 22px; background: white; border: 1px solid var(--border); box-shadow: var(--shadow); font-weight: 600; font-size: 13px; }
+#cota-entry, #key-entry { width: 100%; padding: 10px; font-size: 18px; border: 1px solid #cbd0da; border-radius: 8px; background: white; color: #202631; }
 #ink { cursor: crosshair; }
 .toolbar-area { padding: 3px 7px 8px; position: relative; z-index: 2; flex: none; padding: 3px max(7px, env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(7px, env(safe-area-inset-left)); display: flex; justify-content: center; }
 .dock { display: flex; align-items: center; max-width: 100%; padding: 4px; gap: 3px; border: 1px solid var(--border); border-radius: 17px; box-shadow: var(--shadow); background: white; }
@@ -54,6 +59,11 @@ canvas { position: absolute; top: 0; left: 0; inset: 0; width: 100%; height: 100
 .brand-menu { min-width: 199px; top: calc(100% + 5px); left: 0; padding: 5px; }
 .brand-menu button { display: flex; width: 100%; align-items: center; gap: 10px; padding: 10px; border-radius: 10px; text-align: left; font-size: 13px; }
 .brand-menu .icon { width: 19px; height: 19px; }
+.brand-menu button { min-height: 44px; }
+.brand-menu [aria-pressed="true"] { background: var(--selected); color: #293fba; }
+.brand-menu .solB { display: flex; width: 100%; height: auto; place-items: normal; padding: 10px; }
+.brand-menu .solB svg { width: 19px; height: 19px; }
+.brand-menu .solB.nov::after { right: 12px; top: 18px; }
 .tool-panel { width: 290px; max-width: 96vw; left: 50%; bottom: calc(100% + 5px); transform: translateX(-50%); width: min(302px, calc(100vw - 20px)); max-height: min(350px, 70dvh); overflow: auto; }
 h2 { margin: 0; font-size: 14px; font-weight: 650; letter-spacing: -.2px; }
 .shape-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-top: 9px; }
@@ -111,12 +121,14 @@ select { padding: 6px; }
   .action.save { margin-left: 2px; }
   .dock { gap: 1px; }
   .dock .divider { margin: 0 3px; }
-  .tool { min-width: 45px; }
+  .tool { min-width: 0; flex: 1 1 40px; padding: 4px 0; font-size: 9.5px; letter-spacing: -.1px; }
+  .dock { width: 100%; }
+  .dock .divider { display: none; }
   .toolbar-area { padding-bottom: calc(7px + env(safe-area-inset-bottom)); }
 }
 @media (max-width: 345px) {
   .wordmark { display: none; }
-  .tool { min-width: 40px; }
+  .tool { font-size: 8.5px; }
 }
 @media (max-height: 480px) and (orientation: landscape) {
   .topbar { padding-top: max(1px, env(safe-area-inset-top)); padding-bottom: 1px; }

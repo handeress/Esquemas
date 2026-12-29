@@ -1,6 +1,6 @@
 'use strict';
 (() => {
-  const VERSION = '1.2';
+  const VERSION = VERSION_APP; // se cambia en index.html
   const $ = id => document.getElementById(id);
   const bridge = window.EsquemasNative;
   const panels = new Map([[$('brand'), $('brand-menu')], [$('shapes'), $('shape-panel')], [$('palette'), $('style-panel')]]);
@@ -9,7 +9,7 @@
     ['Grafito', '#202631'], ['Gris', '#78818f'], ['Blanco', '#ffffff'], ['Rojo', '#d93040'], ['Naranja', '#e77a12'], ['Amarillo', '#efc50a'],
     ['Verde', '#248250'], ['Turquesa', '#008b93'], ['Celeste', '#159acf'], ['Azul', '#3158cb'], ['Violeta', '#8450bc'], ['Fucsia', '#cc407b']
   ];
-  let textPoint = null, previewURL = '', timer, busy = false;
+  let textPoint = null, cotaOp = null, previewURL = '', timer, busy = false;
 
   function hint(message, duration = 2250) {
     clearTimeout(timer);
@@ -34,6 +34,8 @@
   const board = new DrawingBoard($('stage'), {
     hint, dismiss: closePanels,
     history(undo, redo) { $('undo').disabled = !undo; $('redo').disabled = !redo; },
+    zoom(k) { $('zoom-reset').hidden = k === 1; $('zoom-reset').textContent = Math.round(k * 100) + ' % · Ver todo'; },
+    cota(op) { cotaOp = op; $('cota-entry').value = ''; $('cota-dialog').showModal(); $('cota-entry').focus(); },
     text(point) {
       textPoint = point;
       $('text-entry').value = '';
@@ -53,6 +55,7 @@
     return b;
   }
 
+  let last = 'pen', inkColor = '#202631', markColor = '#efc50a';
   function selectTool(tool, explain = true) {
     closePanels();
     board.setTool(tool);
@@ -66,8 +69,14 @@
     $('shapes').setAttribute('aria-pressed', String(isShape));
     $('shape-icon').setAttribute('href', isShape ? '#i-' + tool : '#i-shapes');
     $('shape-label').textContent = isShape ? shapes[tool] : 'Figuras';
+    // El resaltador arranca en amarillo; al volver a lo demás regresa el color que tenía
+    if (tool === 'marker' && last !== 'marker') { inkColor = board.color; selectColor(markColor); }
+    else if (tool !== 'marker' && last === 'marker') { markColor = board.color; selectColor(inkColor); }
+    last = tool;
     if (!explain || tool === 'pen') hint('');
     else if (tool === 'text') hint('Toca el lienzo donde quieras escribir.');
+    else if (tool === 'marker') hint('Resalta por encima, sin tapar.');
+    else if (tool === 'cota') hint('Marca los dos extremos y escribe la medida.');
     else if (tool === 'erase') hint('Pasa el dedo sobre lo que quieras borrar.');
     else hint('Toca dos puntos o arrastra.');
   }
@@ -136,6 +145,39 @@
     if (on) $('show-tools').focus({ preventScroll: true });
   }
   $('focus').onclick = () => focusMode(true);
+  $('zoom-reset').onclick = () => board.resetView();
+
+  // Cuadrícula: guía en pantalla (no sale en la imagen). Líneas, flechas, cotas y figuras se pegan a ella.
+  const STEP = 20;
+  function gridMode(on) {
+    board.setGrid(on ? STEP : 0);
+    $('guide').hidden = !on; $('grid').setAttribute('aria-pressed', String(on));
+    const f = board.fit || 1; $('guide').style.backgroundSize = STEP * f + 'px ' + STEP * f + 'px';
+    try { localStorage.setItem('esquemas_cuadricula', on ? '1' : ''); } catch { /* sin guardar */ }
+  }
+  $('grid').onclick = () => { const on = !board.grid; closePanels(); gridMode(on); hint(on ? 'Las líneas y figuras se pegan a la cuadrícula.' : ''); };
+  new ResizeObserver(() => { if (board.grid) gridMode(true); }).observe($('stage'));
+  try { if (localStorage.getItem('esquemas_cuadricula')) gridMode(true); } catch { /* sin guardar */ }
+
+  $('cota-form').onsubmit = e => {
+    e.preventDefault();
+    if (cotaOp) board.addCota(cotaOp, $('cota-entry').value, Number($('cota-size').value));
+    cotaOp = null; $('cota-dialog').close();
+  };
+  $('cota-dialog').addEventListener('close', () => { cotaOp = null; });
+
+  // Pedir cambios de la app. En el APK la llave se pega una vez; en el navegador es la de la Bitácora.
+  const S1 = window.Solicitudes;
+  if (S1) { $('pedir').innerHTML = S1.boton(); const b = $('pedir').querySelector('button'); b.append(document.createTextNode('Pedir cambios')); b.addEventListener('click', () => closePanels(), true); }
+  $('key').onclick = () => { closePanels(); $('key-entry').value = ''; $('key-dialog').showModal(); };
+  $('key-form').onsubmit = e => {
+    e.preventDefault(); const v = $('key-entry').value.trim(); if (!v) return;
+    const q = indexedDB.open('bitacora', 1);
+    q.onupgradeneeded = () => q.result.createObjectStore('meta');
+    q.onerror = () => hint('No se pudo guardar la llave.');
+    q.onsuccess = () => { const t = q.result.transaction('meta', 'readwrite'); t.objectStore('meta').put({ v }, 'token'); t.oncomplete = () => { q.result.close(); $('key-dialog').close(); hint('Llave guardada.'); if (S1) S1.sync(); }; };
+  };
+  if (bridge) $('key').hidden = false;
 
   function adjustMode(on) {
     closePanels();
@@ -229,6 +271,7 @@
     busy = on;
     $('save').disabled = on;
     $('capture').disabled = on;
+    $('share').disabled = on;
   }
 
   function asBase64(blob) {
@@ -266,6 +309,13 @@
       if (bridge) {
         bridge.exportPng(mode, await asBase64(await png));
         awaitingNative = true;
+      } else if (mode === 'share') {
+        const blob = await png, file = new File([blob], pngName(), { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          try { await navigator.share({ files: [file] }); return; }
+          catch (e) { if (e.name === 'AbortError') return; }
+        }
+        showExport(blob, 'Este navegador no deja compartir directo: descarga la imagen o mantenla pulsada.');
       } else if (mode === 'copy') {
         try {
           if (!navigator.clipboard || !navigator.clipboard.write || !window.ClipboardItem) throw new Error();
@@ -305,6 +355,7 @@
     }
   }
 
+  $('share').onclick = () => exportImage('share');
   $('capture').onclick = () => exportImage('copy');
   $('save').onclick = () => exportImage('save');
 
@@ -319,16 +370,19 @@
       pasteFallback('El portapapeles no contiene una imagen que se pueda abrir. Copia una foto o elige una de la galería.');
     } else {
       setBusy(false);
-      hint(value, 3000);
+      hint(value || '', 3000);
     }
   };
 
   window.closeEsquemasOverlay = () => {
+    const sol = document.getElementById('solV');
+    if (sol && !sol.hidden) { history.back(); return true; }
     const dialog = document.querySelector('dialog[open]');
     if (dialog) { dialog.close(); return true; }
     if (closePanels(true) || board.cancelPending()) { hint(''); return true; }
     if (document.body.classList.contains('adjusting')) { adjustMode(false); return true; }
     if (document.body.classList.contains('focus-mode')) { focusMode(false); return true; }
+    if (board.view.k !== 1) { board.resetView(); return true; }
     return false;
   };
 

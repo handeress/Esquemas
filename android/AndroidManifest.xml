@@ -1,5 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="co.handeress.esquemas">
     <uses-sdk android:minSdkVersion="29" android:targetSdkVersion="35" />
+    <!-- Solo para subir las solicitudes de cambio y el registro de uso a api.github.com -->
+    <uses-permission android:name="android.permission.INTERNET" />
     <application android:label="Esquemas" android:icon="@drawable/icon" android:theme="@style/AppTheme"
         android:allowBackup="false" android:usesCleartextTraffic="false" android:enableOnBackInvokedCallback="false">
         <activity android:name=".MainActivity" android:exported="true"

@@ -12,9 +12,13 @@ App táctil en español para dibujar o anotar una imagen. Cada sesión empieza c
 - **Color** permite cambiar el tono y el grosor. Las flechas superiores deshacen y rehacen.
 - **Nuevo** (esquina izquierda) empieza un lienzo en blanco; deshacer lo recupera. El botón **⋯** tiene Mover o escalar imagen, Ocultar herramientas y la versión.
 
+- **Resaltar** pinta ancho y transparente, sin tapar lo de abajo (arranca en amarillo). **Cota** marca los dos extremos y pide la medida, que queda escrita sobre la línea.
+- **Dos dedos** acercan y mueven el lienzo (en el PC, la rueda del mouse); el botón «200 % · Ver todo» vuelve. Lo que se guarda o comparte sale siempre completo.
+- **⋯ → Cuadrícula**: guía en pantalla que no sale en la imagen; líneas, flechas, cotas y figuras se pegan a ella.
+
 ## Imágenes
 
-**Pegar** centra la imagen del portapapeles, respeta su proporción y la coloca detrás de los trazos. Al pegar queda en modo ajuste: un dedo la mueve, dos dedos la escalan (o los botones − y +) y **Listo** vuelve a dibujar. Para ajustarla otra vez: ⋯ → Mover o escalar imagen. **Galería** trae una imagen guardada en el celular, con el mismo ajuste. **Capturar** copia solo el lienzo como PNG.
+**Pegar** centra la imagen del portapapeles, respeta su proporción y la coloca detrás de los trazos. Al pegar queda en modo ajuste: un dedo la mueve, dos dedos la escalan (o los botones − y +) y **Listo** vuelve a dibujar. Para ajustarla otra vez: ⋯ → Mover o escalar imagen. **Galería** trae una imagen guardada en el celular, con el mismo ajuste. **Compartir** manda la imagen a WhatsApp u otra app. **⋯ → Copiar captura** copia el lienzo como PNG.
 
 En Android 10 o posterior, **Guardar** crea un PNG en el álbum **Esquemas** de la galería (carpeta `Pictures/Esquemas`). Cada imagen se guarda solo cuando pulsas el botón. La app funciona sin conexión. En el navegador, Guardar descarga el PNG o abre las opciones de Fotos en iPhone y iPad. Si el navegador limita el portapapeles, la app muestra el pegado o copiado manual.
 
@@ -43,6 +47,11 @@ La rama `gh-pages` publica la raíz del proyecto. Para actualizarla después de 
 
 ## Versiones
 
+- 1.3 (28/12/2026): cotas, cuadrícula, acercar con dos dedos, Compartir y resaltador. Pedir cambios desde ⋯ (en el APK se pega la llave una vez) y registro de uso sin contenido. El APK pide permiso de internet solo para eso (api.github.com).
 - 1.2 (04/12/2026): botón Nuevo en la esquina en vez del logo, botón Galería, menú ⋯.
 - 1.1 (04/12/2026): borrador de trazos, mover y escalar la imagen pegada, versión visible, botón Instalar en el navegador del celular, atrás por niveles. APK con firma nueva (hay que desinstalar la 1.0 antes de instalar).
 - 1.0 (04/12/2026): lienzo, lápiz, línea, flecha, figuras, texto, colores, pegar, capturar y guardar; APK Android.
+
+## APK
+
+Lo compila GitHub (`.github/workflows/apk.yml`) con firma de prueba; Claude lo baja, lo firma con la clave de `Bitacora-datos/herramientas/firmas/` y lo deja en `descargas/`.

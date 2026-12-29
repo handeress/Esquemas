@@ -10,15 +10,15 @@ mkdir -p "$(dirname "$output")"
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 mkdir -p "$work/classes" "$work/dex" "$work/assets"
-cp "$project_dir"/{index.html,ui.css,drawing.js,app.js,app.webmanifest} "$work/assets/"
+cp "$project_dir"/{index.html,ui.css,drawing.js,app.js,uso.js,solicitudes.js,app.webmanifest} "$work/assets/"
 cp -R "$project_dir/icons" "$work/assets/"
 "$tools_dir/aapt2" compile --dir "$project_dir/android/res" -o "$work/res.zip"
 "$tools_dir/aapt2" link -I "$platform" --manifest "$project_dir/android/AndroidManifest.xml" \
-  --version-code 1 --version-name 1.0 --min-sdk-version 29 --target-sdk-version 35 \
+  --version-code "${VERSION_CODE:-4}" --version-name "$(grep -oP "VERSION_APP = '\K[\d.]+" "$project_dir/index.html")" --min-sdk-version 29 --target-sdk-version 35 \
   -A "$work/assets" -o "$work/base.apk" "$work/res.zip"
 
 mapfile -t sources < <(find "$project_dir/android/src" -name '*.java' -print)
-java com.sun.tools.javac.Main -source 8 -target 8 -Xlint:-options -classpath "$platform" -d "$work/classes" "${sources[@]}"
+javac -source 8 -target 8 -Xlint:-options -classpath "$platform" -d "$work/classes" "${sources[@]}"
 mapfile -t classes < <(find "$work/classes" -name '*.class' -print)
 "$tools_dir/d8" --min-api 29 --lib "$platform" --output "$work/dex" "${classes[@]}"
 python3 - "$work/base.apk" "$work/dex/classes.dex" <<'PY'

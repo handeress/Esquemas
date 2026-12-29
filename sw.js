@@ -1,7 +1,7 @@
 'use strict';
 const prefix = 'esquemas:' + self.registration.scope + ':';
-const version = prefix + '3';
-const paths = ['index.html', 'ui.css', 'drawing.js', 'app.js', 'app.webmanifest',
+const version = prefix + '4';
+const paths = ['index.html', 'ui.css', 'drawing.js', 'app.js', 'uso.js', 'solicitudes.js', 'app.webmanifest',
   'icons/marca.svg', 'icons/icon-192.png', 'icons/icon-512.png'];
 const urls = paths.map(path => new URL(path, self.registration.scope).href);
 self.addEventListener('install', event => {

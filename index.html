@@ -6,6 +6,9 @@
   <meta name="theme-color" content="#ffffff">
   <meta name="color-scheme" content="light">
   <title>Esquemas</title>
+  <script>const VERSION_APP = '1.3';</script>
+  <script src="./uso.js" data-app="esquemas"></script>
+  <script src="./solicitudes.js" data-app="esquemas"></script>
   <link rel="icon" href="./icons/marca.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="./icons/icon-192.png">
   <link rel="manifest" href="./app.webmanifest">
@@ -41,6 +44,11 @@
     <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></symbol>
     <symbol id="i-gallery" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="9.5" r="1.7"/><path d="m4 17 5-5 4 4 2.5-2.5L20 18"/></symbol>
     <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></symbol>
+    <symbol id="i-marker" viewBox="0 0 24 24"><path d="m9 14-3 3v3h4l2-2M9 14l3.5 4L21 9.5 16 5zM3 21h4"/></symbol>
+    <symbol id="i-cota" viewBox="0 0 24 24"><path d="M4 7v10M20 7v10M4 12h16M2.5 14l3-4M18.5 14l3-4"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM9.3 4v16M14.7 4v16M4 9.3h16M4 14.7h16"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="5.5" r="2.6"/><circle cx="18" cy="18.5" r="2.6"/><path d="m8.4 10.8 7.2-4M8.4 13.2l7.2 4"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="m11 12 8.5-8.5M16 7l3 3"/></symbol>
     <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
   </svg>
 
@@ -50,6 +58,10 @@
       <button id="brand" class="history" aria-label="Más opciones" aria-controls="brand-menu" aria-expanded="false" title="Más opciones"><svg class="icon"><use href="#i-more"/></svg></button>
       <div class="panel brand-menu" id="brand-menu" hidden>
         <button id="adjust-image" hidden><svg class="icon"><use href="#i-move"/></svg>Mover o escalar imagen</button>
+        <button id="grid" aria-pressed="false"><svg class="icon"><use href="#i-grid"/></svg><span>Cuadrícula</span></button>
+        <button id="capture"><svg class="icon"><use href="#i-camera"/></svg>Copiar captura</button>
+        <span id="pedir"></span>
+        <button id="key" hidden><svg class="icon"><use href="#i-key"/></svg>Poner la llave</button>
         <button id="focus"><svg class="icon"><use href="#i-focus"/></svg>Ocultar herramientas</button>
         <p class="version" id="version"></p>
       </div>
@@ -60,7 +72,7 @@
       <span class="divider"></span>
       <button class="action" id="gallery" title="Imagen de la galería"><svg class="icon"><use href="#i-gallery"/></svg><span>Galería</span></button>
       <button class="action" id="paste" title="Pegar imagen"><svg class="icon"><use href="#i-paste"/></svg><span>Pegar</span></button>
-      <button class="action" id="capture" title="Copiar captura del lienzo"><svg class="icon"><use href="#i-camera"/></svg><span>Capturar</span></button>
+      <button class="action" id="share" title="Compartir imagen"><svg class="icon"><use href="#i-share"/></svg><span>Compartir</span></button>
       <button class="action save" id="save" title="Guardar imagen"><svg class="icon"><use href="#i-save"/></svg><span>Guardar</span></button>
     </nav>
   </header>
@@ -74,17 +86,21 @@
   <main id="stage" aria-label="Área de dibujo">
     <div id="sheet">
       <canvas id="canvas" aria-label="Lienzo de dibujo"></canvas>
+      <div id="guide" hidden></div>
       <canvas id="ink" aria-hidden="true"></canvas>
     </div>
   </main>
+  <button id="zoom-reset" aria-label="Ver el lienzo completo" hidden></button>
   <button id="show-tools" class="round" aria-label="Mostrar herramientas" title="Mostrar herramientas" hidden><svg class="icon"><use href="#i-tools"/></svg></button>
 
   <footer class="toolbar-area">
     <div class="dock" role="group" aria-label="Herramientas de dibujo">
       <button class="tool selected" data-tool="pen" aria-label="Lápiz a mano alzada" aria-pressed="true" title="Mano alzada"><svg class="icon"><use href="#i-pen"/></svg><span>Lápiz</span></button>
+      <button class="tool" data-tool="marker" aria-label="Resaltador" aria-pressed="false" title="Resaltador"><svg class="icon"><use href="#i-marker"/></svg><span>Resaltar</span></button>
       <button class="tool" data-tool="line" aria-label="Línea de dos puntos" aria-pressed="false" title="Línea de dos puntos"><svg class="icon"><use href="#i-line"/></svg><span>Línea</span></button>
       <button class="tool" id="shapes" aria-controls="shape-panel" aria-expanded="false" title="Figuras"><svg class="icon"><use id="shape-icon" href="#i-shapes"/></svg><span id="shape-label">Figuras</span></button>
       <button class="tool" data-tool="arrow" aria-label="Flecha" aria-pressed="false" title="Flecha"><svg class="icon"><use href="#i-arrow"/></svg><span>Flecha</span></button>
+      <button class="tool" data-tool="cota" aria-label="Cota" aria-pressed="false" title="Cota con su medida"><svg class="icon"><use href="#i-cota"/></svg><span>Cota</span></button>
       <button class="tool" data-tool="text" aria-label="Insertar texto" aria-pressed="false" title="Insertar texto"><svg class="icon"><use href="#i-text"/></svg><span>Texto</span></button>
       <button class="tool" data-tool="erase" aria-label="Borrador" aria-pressed="false" title="Borrar trazos"><svg class="icon"><use href="#i-erase"/></svg><span>Borrar</span></button>
       <span class="divider"></span>
@@ -107,6 +123,22 @@
       <textarea id="text-entry" aria-label="Texto del esquema" placeholder="Escribe aquí…" rows="3" maxlength="2000" required></textarea>
       <label class="field">Tamaño <select id="font-size"><option value="16">Pequeño</option><option selected value="24">Mediano</option><option value="36">Grande</option><option value="52">Muy grande</option></select></label>
       <div class="dialog-actions"><button type="button" data-close>Cancelar</button><button class="primary" type="submit">Insertar</button></div>
+    </form>
+  </dialog>
+  <dialog id="cota-dialog" aria-labelledby="cota-title">
+    <form id="cota-form">
+      <div class="dialog-heading"><h2 id="cota-title">Medida de la cota</h2><button class="round" type="button" data-close aria-label="Cancelar"><svg class="icon"><use href="#i-close"/></svg></button></div>
+      <input id="cota-entry" aria-label="Medida" placeholder="1.235" maxlength="40" autocomplete="off">
+      <label class="field">Tamaño <select id="cota-size"><option value="13">Pequeño</option><option selected value="18">Mediano</option><option value="26">Grande</option></select></label>
+      <div class="dialog-actions"><button type="button" data-close>Cancelar</button><button class="primary" type="submit">Poner</button></div>
+    </form>
+  </dialog>
+  <dialog id="key-dialog" aria-labelledby="key-title">
+    <form id="key-form">
+      <div class="dialog-heading"><h2 id="key-title">Llave de la Bitácora</h2><button class="round" type="button" data-close aria-label="Cancelar"><svg class="icon"><use href="#i-close"/></svg></button></div>
+      <p>Solo hace falta una vez, para que tus solicitudes de cambio le lleguen a Claude. Queda guardada en este celular.</p>
+      <input id="key-entry" type="password" aria-label="Llave" autocomplete="off">
+      <div class="dialog-actions"><button type="button" data-close>Cancelar</button><button class="primary" type="submit">Guardar</button></div>
     </form>
   </dialog>
   <dialog id="paste-dialog" aria-labelledby="paste-title">

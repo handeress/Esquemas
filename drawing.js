@@ -20,6 +20,10 @@ class DrawingBoard {
     this.seq = 0;
     this.erasing = null;
     this.adjust = null;
+    this.grid = 0;            // 0 = sin cuadrícula; si no, el paso en px del lienzo
+    this.view = { k: 1, x: 0, y: 0 };
+    this.touches = new Map(); // dedos sobre el lienzo, para acercar con dos
+    this.pinch = null;
     this.resize();
     new ResizeObserver(() => this.resize()).observe(stage);
     this.ink.addEventListener('pointerdown', e => this.down(e));
@@ -27,11 +31,13 @@ class DrawingBoard {
     this.ink.addEventListener('pointerup', e => this.up(e));
     for (const event of ['pointercancel', 'lostpointercapture']) {
       this.ink.addEventListener(event, e => {
+        this.touches.delete(e.pointerId); if (this.touches.size < 2) this.pinch = null;
         if (this.adjust) { this.adjust.pointers.delete(e.pointerId); if (this.adjust.pointers.size) this.adjustSnapshot(); return; }
         if (this.gesture && this.gesture.id === e.pointerId) this.cancelGesture();
       });
     }
     this.ink.addEventListener('contextmenu', e => e.preventDefault());
+    this.stage.addEventListener('wheel', e => { e.preventDefault(); this.zoomAt(e.clientX, e.clientY, Math.exp(-e.deltaY * .0015)); }, { passive: false });
   }
 
   resize() {
@@ -42,6 +48,7 @@ class DrawingBoard {
       this.height = sh;
     }
     const fit = Math.min(sw / this.width, sh / this.height);
+    this.fit = fit;
     this.sheet.style.width = (this.width * fit) + 'px';
     this.sheet.style.height = (this.height * fit) + 'px';
     this.stage.classList.toggle('fitted', sw - this.width * fit > 2 || sh - this.height * fit > 2);
@@ -61,6 +68,42 @@ class DrawingBoard {
       this.preview();
     }
   }
+
+  // ----- Acercar: solo cambia lo que se ve; el dibujo y lo que se exporta quedan iguales.
+  applyView() {
+    const v = this.view, w = this.sheet.offsetWidth, h = this.sheet.offsetHeight, m = 60;
+    v.k = Math.max(1, Math.min(8, v.k));
+    if (v.k <= 1.02) { v.k = 1; v.x = v.y = 0; }
+    else { v.x = Math.max(m - w * v.k, Math.min(w - m, v.x)); v.y = Math.max(m - h * v.k, Math.min(h - m, v.y)); }
+    this.sheet.style.transform = v.k === 1 ? '' : 'translate(' + v.x + 'px,' + v.y + 'px) scale(' + v.k + ')';
+    if (this.callbacks.zoom) this.callbacks.zoom(v.k);
+    this.preview();
+  }
+
+  // Esquina de la hoja en pantalla, sin la vista
+  origin() { const r = this.sheet.getBoundingClientRect(), v = this.view; return { x: r.left - v.x, y: r.top - v.y }; }
+
+  zoomAt(cx, cy, f) {
+    const o = this.origin(), v = this.view, k = Math.max(1, Math.min(8, v.k * f)), px = cx - o.x, py = cy - o.y;
+    v.x = px - (px - v.x) * k / v.k; v.y = py - (py - v.y) * k / v.k; v.k = k; this.applyView();
+  }
+
+  resetView() { this.view = { k: 1, x: 0, y: 0 }; this.applyView(); }
+
+  startPinch() {
+    const [a, b] = [...this.touches.values()], o = this.origin(), v = this.view, cx = (a.x + b.x) / 2 - o.x, cy = (a.y + b.y) / 2 - o.y;
+    this.pinch = { o, d: Math.max(10, Math.hypot(a.x - b.x, a.y - b.y)), k: v.k, px: (cx - v.x) / v.k, py: (cy - v.y) / v.k };
+  }
+
+  movePinch() {
+    const [a, b] = [...this.touches.values()], p = this.pinch, v = this.view;
+    v.k = Math.max(1, Math.min(8, p.k * Math.hypot(a.x - b.x, a.y - b.y) / p.d));
+    v.x = (a.x + b.x) / 2 - p.o.x - p.px * v.k; v.y = (a.y + b.y) / 2 - p.o.y - p.py * v.k; this.applyView();
+  }
+
+  setGrid(step) { this.grid = step; }
+  snaps() { return this.grid && !['pen', 'marker', 'erase', 'text'].includes(this.tool); }
+  snap(p) { const g = this.grid; return { x: Math.min(this.width, Math.round(p.x / g) * g), y: Math.min(this.height, Math.round(p.y / g) * g) }; }
 
   point(e) {
     const r = this.ink.getBoundingClientRect();
@@ -86,14 +129,19 @@ class DrawingBoard {
 
   down(e) {
     if (this.adjust) { this.adjustDown(e); return; }
+    if (e.pointerType === 'touch') {
+      this.touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (this.touches.size === 2) { e.preventDefault(); this.cancelGesture(); this.ink.setPointerCapture(e.pointerId); this.startPinch(); return; }
+      if (this.touches.size > 2) return;
+    }
     if (!e.isPrimary || e.button !== 0 || this.gesture || this.callbacks.dismiss()) return;
     e.preventDefault();
-    const point = this.point(e);
+    const point = this.snaps() ? this.snap(this.point(e)) : this.point(e);
     this.locked = true;
     this.ink.setPointerCapture(e.pointerId);
     this.gesture = {
       id: e.pointerId, start: point, end: point, clientX: e.clientX, clientY: e.clientY,
-      moved: false, points: this.tool === 'pen' ? [point] : null
+      moved: false, points: this.tool === 'pen' || this.tool === 'marker' ? [point] : null
     };
     if (this.tool === 'erase') { this.erasing = new Set(); this.eraseAt(point); }
     this.preview();
@@ -113,7 +161,7 @@ class DrawingBoard {
       this.overlay.lineTo(p.x, p.y);
       g.end = p;
     }
-    this.overlay.stroke();
+    if (this.tool === 'marker') this.preview(); else this.overlay.stroke();
   }
 
   updateGesture(e) {
@@ -124,11 +172,13 @@ class DrawingBoard {
       for (const s of (samples.length ? [...samples, e] : [e])) this.eraseAt(this.point(s));
       g.end = this.point(e);
     } else if (g.points) this.appendPoints(e);
-    else g.end = this.point(e);
+    else g.end = this.snaps() ? this.snap(this.point(e)) : this.point(e);
   }
 
   move(e) {
     if (this.adjust) { this.adjustMove(e); return; }
+    if (this.touches.has(e.pointerId)) this.touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (this.pinch) { if (this.touches.size >= 2) this.movePinch(); return; }
     if (this.gesture && this.gesture.id === e.pointerId) {
       this.updateGesture(e);
       if (!this.gesture.points) this.preview();
@@ -139,6 +189,8 @@ class DrawingBoard {
 
   up(e) {
     if (this.adjust) { this.adjustUp(e); return; }
+    this.touches.delete(e.pointerId);
+    if (this.pinch) { if (this.touches.size < 2) this.pinch = null; return; }
     const g = this.gesture;
     if (!g || g.id !== e.pointerId) return;
     this.updateGesture(e);
@@ -153,15 +205,17 @@ class DrawingBoard {
       else this.redraw();
       this.preview();
     } else if (g.points) {
-      this.commit({ kind: 'pen', points: g.points, color: this.color, weight: this.weight });
+      this.commit({ kind: this.tool, points: g.points, color: this.color, weight: this.weight });
     } else if (!this.anchor && !g.moved) {
       this.anchor = g.start;
       this.callbacks.hint('Toca el punto final.');
     } else {
       const a = this.anchor || g.start;
       this.anchor = null;
-      if (Math.hypot(g.end.x - a.x, g.end.y - a.y) > 0.5) this.commit(this.geometry(a, g.end));
       this.callbacks.hint('');
+      if (Math.hypot(g.end.x - a.x, g.end.y - a.y) > 0.5) {
+        if (this.tool === 'cota') this.callbacks.cota(this.geometry(a, g.end)); else this.commit(this.geometry(a, g.end));
+      }
     }
     this.preview();
     this.state();
@@ -192,7 +246,8 @@ class DrawingBoard {
     this.overlay.clearRect(0, 0, this.width, this.height);
     const g = this.gesture;
     if (g && g.points) {
-      this.paint(this.overlay, { kind: 'pen', points: g.points, color: this.color, weight: this.weight });
+      if (this.tool === 'marker') this.overlay.clearRect(0, 0, this.width, this.height);
+      this.paint(this.overlay, { kind: this.tool, points: g.points, color: this.color, weight: this.weight });
       return;
     }
     if (this.tool === 'text') return;
@@ -249,6 +304,16 @@ class DrawingBoard {
       op.lines.forEach((line, i) => ctx.fillText(line, op.x, op.y + i * op.size * 1.24));
       return;
     }
+    if (op.kind === 'marker') {
+      // Resaltador: ancho y transparente, sin tapar lo de abajo
+      ctx.save();
+      ctx.globalAlpha = .4;
+      if (ctx === this.base) ctx.globalCompositeOperation = 'multiply';
+      this.paint(ctx, { kind: 'pen', points: op.points, color: op.color, weight: this.markerWidth(op.weight) });
+      ctx.restore();
+      return;
+    }
+    if (op.kind === 'cota') { this.paintCota(ctx, op); return; }
     this.strokeStyle(ctx, op.color, op.weight);
     ctx.beginPath();
     if (op.kind === 'pen') {
@@ -284,6 +349,35 @@ class DrawingBoard {
     ctx.stroke();
   }
 
+  markerWidth(w) { return 10 + w * 3; }
+
+  // Cota: línea con remates a 45° y la medida encima, girada para leerse siempre derecha
+  paintCota(ctx, op) {
+    const { a, b } = op, w = Math.min(op.weight, 3), len = Math.hypot(b.x - a.x, b.y - a.y);
+    let ang = Math.atan2(b.y - a.y, b.x - a.x);
+    const nx = -Math.sin(ang), ny = Math.cos(ang), t = 7 + w, s = 5 + w;
+    this.strokeStyle(ctx, op.color, w);
+    ctx.beginPath();
+    ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y);
+    for (const p of [a, b]) {
+      ctx.moveTo(p.x - nx * t, p.y - ny * t); ctx.lineTo(p.x + nx * t, p.y + ny * t);
+      const c = Math.cos(ang - Math.PI / 4) * s, d = Math.sin(ang - Math.PI / 4) * s;
+      ctx.moveTo(p.x - c, p.y - d); ctx.lineTo(p.x + c, p.y + d);
+    }
+    ctx.stroke();
+    if (!op.text) return;
+    if (ang > Math.PI / 2 + .01 || ang <= -Math.PI / 2 + .01) ang += Math.PI;
+    ctx.save();
+    ctx.translate((a.x + b.x) / 2, (a.y + b.y) / 2); ctx.rotate(ang);
+    ctx.font = '600 ' + op.size + 'px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+    const y = -(w / 2 + 6), x = 0;
+    ctx.lineWidth = 5; ctx.lineJoin = 'round'; ctx.strokeStyle = 'white'; ctx.strokeText(op.text, x, y);
+    ctx.fillStyle = op.color; ctx.fillText(op.text, x, y);
+    ctx.restore();
+  }
+
+  addCota(op, text, size) { this.commit(Object.assign({}, op, { text: text.trim(), size })); this.preview(); this.state(); }
+
   redraw() {
     this.base.fillStyle = 'white';
     this.base.fillRect(0, 0, this.width, this.height);
@@ -317,11 +411,11 @@ class DrawingBoard {
       op.kind !== 'erase' && op.kind !== 'clear');
   }
 
-  eraseRadius() { return 12; }
+  eraseRadius() { return 12 / Math.sqrt(this.view.k); }
 
   outline(op) {
-    if (op.kind === 'pen') return op.points;
-    if (op.kind === 'line' || op.kind === 'arrow') return [op.a, op.b];
+    if (op.kind === 'pen' || op.kind === 'marker') return op.points;
+    if (op.kind === 'line' || op.kind === 'arrow' || op.kind === 'cota') return [op.a, op.b];
     const { x, y, w, h } = this.bounds(op);
     if (op.kind === 'circle' || op.kind === 'ellipse') {
       const pts = [];
@@ -337,7 +431,7 @@ class DrawingBoard {
   }
 
   hits(op, p) {
-    const r = this.eraseRadius() + (op.weight || 0) / 2;
+    const r = this.eraseRadius() + (op.kind === 'marker' ? this.markerWidth(op.weight) : op.weight || 0) / 2;
     if (op.kind === 'text') {
       this.base.font = this.font(op.size);
       const w = Math.max(...op.lines.map(l => this.base.measureText(l).width));
